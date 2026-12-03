@@ -55,11 +55,26 @@ export interface NurseCoverage {
     patients?: number;
 }
 
+export type ClinicalRequestType =
+    | "Code_Blue"
+    | "Call_Out"
+    | "Shift_Swap"
+    | "Equipment_Failure";
+export type ClinicalSituation = "Critical" | "Warning" | "Routine";
+
+export interface CreateClinicalRequest {
+    RequestType: ClinicalRequestType;
+    Details: string;
+    Situation: ClinicalSituation;
+    Room_Number: number;
+}
+
 export interface Requests {
     Details: string;
-    RequestType: string;
+    RequestType: ClinicalRequestType;
     Room_Number: number;
-    Situation: string;
+    Situation: ClinicalSituation;
+    Sender?: StrapiUser | null;
     createdAt: string;
     documentId: string;
     id: number;
@@ -91,13 +106,17 @@ export interface Requests {
     };
 }
 
-export interface Task{
-Description: string
-DueTime: string
-IsCompleted: boolean
-PatientName: string
-Priority: string
-Room:string
-Title:string
-Worker: string
+export interface Task {
+    id?: number;
+    documentId?: string;
+    Title: string;
+    Room: string;
+    PatientName: string;
+    IsCompleted: boolean;
+    Priority: "Critical_Due_Soon" | "Normal";
+    DueTime: string;
+    Description: string;
+    Worker?: {
+        connect: string[];
+    };
 }

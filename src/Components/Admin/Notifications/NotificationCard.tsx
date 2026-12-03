@@ -1,4 +1,10 @@
-import { MdSwapHoriz, MdEventBusy, MdNotifications } from "react-icons/md";
+import {
+    MdBuild,
+    MdNotifications,
+    MdPhoneInTalk,
+    MdSwapHoriz,
+    MdWarningAmber,
+} from "react-icons/md";
 import type { NotificationItem } from "../../../Types/notifications";
 import {
     formatNotificationTime,
@@ -10,20 +16,32 @@ interface NotificationCardProps {
 }
 
 const NotificationCard = ({ notification }: NotificationCardProps) => {
-    const isCritical = notification.Situation === "Critical";
     const icon =
-        notification.RequestType === "Shift_Swap" ? (
+        notification.RequestType === "Code_Blue" ? (
+            <MdWarningAmber aria-hidden="true" />
+        ) : notification.RequestType === "Call_Out" ? (
+            <MdPhoneInTalk aria-hidden="true" />
+        ) : notification.RequestType === "Shift_Swap" ? (
             <MdSwapHoriz aria-hidden="true" />
-        ) : notification.RequestType === "Leave_Request" ? (
-            <MdEventBusy aria-hidden="true" />
+        ) : notification.RequestType === "Equipment_Failure" ? (
+            <MdBuild aria-hidden="true" />
         ) : (
             <MdNotifications aria-hidden="true" />
         );
+    const severityClasses =
+        notification.Situation === "Critical"
+            ? "bg-[#fff0ed] text-[#b42318]"
+            : notification.Situation === "Routine"
+              ? "bg-[#eaf8ef] text-[#15803d]"
+              : "bg-[#fff6df] text-[#b45309]";
+    const senderName =
+        notification.Sender?.FullName?.trim() ||
+        notification.Sender?.username;
 
     return (
         <article className="group flex flex-col gap-4 border-b border-[#edf3f1] px-5 py-5 transition last:border-b-0 hover:bg-[#f8fcfb] md:flex-row md:items-center">
             <div
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${isCritical ? "bg-[#fff0ed] text-[#b42318]" : "bg-[#fff6df] text-[#b45309]"}`}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl ${severityClasses}`}
             >
                 {icon}
             </div>
@@ -34,7 +52,7 @@ const NotificationCard = ({ notification }: NotificationCardProps) => {
                         {getNotificationTitle(notification)}
                     </h3>
                     <span
-                        className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${isCritical ? "bg-[#fff0ed] text-[#b42318]" : "bg-[#fff6df] text-[#b45309]"}`}
+                        className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${severityClasses}`}
                     >
                         {notification.Situation || "Warning"}
                     </span>
@@ -42,6 +60,11 @@ const NotificationCard = ({ notification }: NotificationCardProps) => {
                 <p className="mt-1 line-clamp-2 text-sm leading-6 text-[#607774]">
                     {notification.Details || "No additional details provided."}
                 </p>
+                {senderName && (
+                    <p className="mt-1 text-xs font-semibold text-[#7b918e]">
+                        From {senderName}
+                    </p>
+                )}
             </div>
 
             <div className="flex shrink-0 items-center justify-between gap-4 md:min-w-36 md:flex-col md:items-end md:justify-center">

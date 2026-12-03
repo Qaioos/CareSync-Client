@@ -6,15 +6,14 @@ import {
     MdSearch,
     MdWarningAmber,
 } from "react-icons/md";
+import toast from "react-hot-toast";
 import useAuth from "../../../Hook/authUser/useAuth";
 import NursePatientList from "./Components/NursePatientList";
+import NurseRequestForm from "./Components/NurseRequestForm";
 import NurseSidebar from "./Components/NurseSidebar";
 import NurseTaskList from "./Components/NurseTaskList";
-import {
-    assignedPatients,
-    initialTasks,
-    type NurseTask,
-} from "./Data/nurseDashboard.data";
+import { assignedPatients } from "./Data/nurseDashboard.data";
+import { useNurseWorkflow } from "../../../Features/nurse/useNurseWorkflow";
 
 const getInitials = (name: string) =>
     name
@@ -28,7 +27,13 @@ const NurseDashboard = () => {
     const { auth } = useAuth();
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
-    const [tasks, setTasks] = useState<NurseTask[]>(initialTasks);
+    const {
+        tasks,
+        isLoadingTasks,
+        tasksError,
+        updatingTaskId,
+        updateTaskCompletion,
+    } = useNurseWorkflow(auth.user);
 
     const nurseName =
         auth.user?.FullName?.trim() || auth.username?.trim() || "Nurse";
@@ -61,14 +66,17 @@ const NurseDashboard = () => {
         day: "numeric",
     }).format(new Date());
 
-    const toggleTask = (taskId: number) => {
-        setTasks((currentTasks) =>
-            currentTasks.map((task) =>
-                task.id === taskId
-                    ? { ...task, completed: !task.completed }
-                    : task,
-            ),
-        );
+    const handleTaskCompletion = async (
+        task: (typeof tasks)[number],
+        completed: boolean,
+    ) => {
+        try {
+            await updateTaskCompletion(task, completed);
+        } catch (error) {
+            const message =
+                error instanceof Error ? error.message : "Please try again.";
+            toast.error(`Could not update this task: ${message}`);
+        }
     };
 
     return (
@@ -166,7 +174,12 @@ const NurseDashboard = () => {
                         <div className="lg:col-span-7">
                             <NurseTaskList
                                 tasks={tasks}
-                                onToggleTask={toggleTask}
+                                isLoading={isLoadingTasks}
+                                error={tasksError}
+                                updatingTaskId={updatingTaskId}
+                                onToggleTask={(task, completed) =>
+                                    void handleTaskCompletion(task, completed)
+                                }
                             />
                         </div>
 
@@ -234,6 +247,10 @@ const NurseDashboard = () => {
                                 changes during the shift.
                             </p>
                         </section>
+                    </div>
+
+                    <div className="mb-5">
+                        <NurseRequestForm />
                     </div>
 
                     <NursePatientList

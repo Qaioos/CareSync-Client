@@ -104,12 +104,15 @@ const Emrgrncy_Alerts = () => {
                     <span className="material-symbols-outlined text-4xl  text-error">
                         <IoWarning />
                     </span>
-                    Critical Alerts
+                    Clinical Requests
                 </h3>
 
                 <div className="space-y-3 overflow-y-scroll h-40">
                     {sortedRequests.length > 0 ? (
                         sortedRequests.map((Request) => {
+                            const senderName =
+                                Request.Sender?.FullName?.trim() ||
+                                Request.Sender?.username;
                             const getAlertStyle = (situation: string) => {
                                 switch (situation) {
                                     case "Critical":
@@ -146,6 +149,11 @@ const Emrgrncy_Alerts = () => {
                                             <p className="material-symbols-outlined   text-label-sm ">
                                                 {Request?.Details}
                                             </p>
+                                            {senderName && (
+                                                <p className="text-xs font-semibold">
+                                                    From {senderName}
+                                                </p>
+                                            )}
                                             <p className="material-symbols-outlined   text-label-sm ">
                                                 {Request?.publishedAt.slice(
                                                     11,
