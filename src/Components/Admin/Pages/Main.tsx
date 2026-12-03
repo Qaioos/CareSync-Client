@@ -14,21 +14,14 @@ import BtmToTop from "../../Ui/motion/BtmToTop";
 
 const Main = () => {
     const [isOpen, setisOpen] = useState<boolean>(false);
-    const { addTask, isLodaing, iserr } = useAddTask();
+    const { addTask } = useAddTask();
 
     const handleAddTask = async (formData: Task) => {
-        try {
-            toast.promise(addTask(formData), {
-                loading: "Task being saved...",
-                success: <b>Saved successfully!</b>,
-                error: <b>The task was saved, please try again later.!</b>,
-            });
-        } catch {
-            console.log(iserr);
-        }
-        if (!isLodaing) {
-            setisOpen(false);
-        }
+        await toast.promise(addTask(formData), {
+            loading: "Assigning task...",
+            success: <b>Task assigned successfully.</b>,
+            error: <b>Task could not be assigned. Check the form and try again.</b>,
+        });
     };
 
     return (

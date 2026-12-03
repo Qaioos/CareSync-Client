@@ -57,6 +57,7 @@ const NotificationToolbar = ({
                 <option value="all">All severity</option>
                 <option value="Critical">Critical</option>
                 <option value="Warning">Warning</option>
+                <option value="Routine">Routine</option>
             </select>
         </label>
 
@@ -74,8 +75,10 @@ const NotificationToolbar = ({
                 className={selectClassName}
             >
                 <option value="all">All types</option>
+                <option value="Code_Blue">Code Blue</option>
+                <option value="Call_Out">Call out</option>
                 <option value="Shift_Swap">Shift swap</option>
-                <option value="Leave_Request">Leave request</option>
+                <option value="Equipment_Failure">Equipment failure</option>
             </select>
         </label>
     </div>

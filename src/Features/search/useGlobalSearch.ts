@@ -226,6 +226,7 @@ const useGlobalSearch = (query: string) => {
                                 task.Room,
                                 task.Priority,
                                 task.Worker,
+                                task.DueTime,
                             ])
                         ) {
                             nextResults.push({
@@ -233,9 +234,11 @@ const useGlobalSearch = (query: string) => {
                                 type: "task",
                                 title: getText(task.Title) || "Clinical task",
                                 subtitle: [
+                                    task.Description,
                                     task.PatientName,
                                     task.Room,
                                     task.Priority,
+                                    task.DueTime,
                                     task.Worker,
                                 ]
                                     .map(getText)

@@ -4,6 +4,7 @@ import {
     MdDashboard,
     MdGroups,
     MdLocalHospital,
+    MdNotificationsActive,
     MdTaskAlt,
 } from "react-icons/md";
 import type { IconType } from "react-icons";
@@ -21,6 +22,7 @@ const navigationItems: { label: string; href: string; Icon: IconType }[] = [
     { label: "Overview", href: "#overview", Icon: MdDashboard },
     { label: "My patients", href: "#patients", Icon: MdGroups },
     { label: "Tasks", href: "#tasks", Icon: MdTaskAlt },
+    { label: "Send a request", href: "#request-admin", Icon: MdNotificationsActive },
     { label: "Shift schedule", href: "#shift", Icon: MdCalendarMonth },
 ];
 

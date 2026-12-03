@@ -1,11 +1,12 @@
-export type TaskPriority = "urgent" | "routine";
-
 export interface NurseTask {
     id: number;
+    documentId?: string;
     title: string;
-    detail: string;
+    room: string;
+    patientName: string;
+    description: string;
     time: string;
-    priority: TaskPriority;
+    priority: "Critical_Due_Soon" | "Normal";
     completed: boolean;
 }
 
@@ -18,33 +19,6 @@ export interface AssignedPatient {
     status: PatientStatus;
     nextCheck: string;
 }
-
-export const initialTasks: NurseTask[] = [
-    {
-        id: 1,
-        title: "Complete scheduled observations",
-        detail: "John Doe · Room 302",
-        time: "09:30 AM",
-        priority: "urgent",
-        completed: false,
-    },
-    {
-        id: 2,
-        title: "Review patient notes",
-        detail: "Alice Johnson · Room 304",
-        time: "10:00 AM",
-        priority: "routine",
-        completed: false,
-    },
-    {
-        id: 3,
-        title: "Prepare for care team handover",
-        detail: "Ward handover",
-        time: "11:00 AM",
-        priority: "routine",
-        completed: false,
-    },
-];
 
 export const assignedPatients: AssignedPatient[] = [
     {

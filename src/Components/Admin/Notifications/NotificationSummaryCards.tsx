@@ -1,4 +1,8 @@
-import { MdWarning, MdSwapHoriz, MdEventBusy } from "react-icons/md";
+import {
+    MdCheckCircleOutline,
+    MdNotifications,
+    MdWarning,
+} from "react-icons/md";
 import SummaryCard from "../Shared/SummaryCard";
 import type { NotificationItem } from "../../../Types/notifications";
 
@@ -12,11 +16,11 @@ const NotificationSummaryCards = ({
     const criticalCount = notifications.filter(
         (item) => item.Situation === "Critical",
     ).length;
-    const swapCount = notifications.filter(
-        (item) => item.RequestType === "Shift_Swap",
+    const warningCount = notifications.filter(
+        (item) => item.Situation === "Warning",
     ).length;
-    const leaveCount = notifications.filter(
-        (item) => item.RequestType === "Leave_Request",
+    const routineCount = notifications.filter(
+        (item) => item.Situation === "Routine",
     ).length;
 
     return (
@@ -28,15 +32,15 @@ const NotificationSummaryCards = ({
                 tone="amber"
             />
             <SummaryCard
-                icon={<MdSwapHoriz />}
-                label="Shift swaps"
-                value={swapCount}
+                icon={<MdNotifications />}
+                label="Warnings"
+                value={warningCount}
                 tone="teal"
             />
             <SummaryCard
-                icon={<MdEventBusy />}
-                label="Leave requests"
-                value={leaveCount}
+                icon={<MdCheckCircleOutline />}
+                label="Routine"
+                value={routineCount}
                 tone="green"
             />
         </div>

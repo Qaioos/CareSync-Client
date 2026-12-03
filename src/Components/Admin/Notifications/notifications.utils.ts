@@ -1,7 +1,16 @@
 import type { NotificationItem } from "../../../Types/notifications";
 
-export type NotificationSeverityFilter = "all" | "Critical" | "Warning";
-export type NotificationTypeFilter = "all" | "Shift_Swap" | "Leave_Request";
+export type NotificationSeverityFilter =
+    | "all"
+    | "Critical"
+    | "Warning"
+    | "Routine";
+export type NotificationTypeFilter =
+    | "all"
+    | "Code_Blue"
+    | "Call_Out"
+    | "Shift_Swap"
+    | "Equipment_Failure";
 
 export const unwrapNotifications = (payload: unknown): NotificationItem[] => {
     if (Array.isArray(payload)) return payload as NotificationItem[];
@@ -15,8 +24,10 @@ export const unwrapNotifications = (payload: unknown): NotificationItem[] => {
 };
 
 export const getNotificationTitle = (item: NotificationItem) => {
+    if (item.RequestType === "Code_Blue") return "Code Blue";
+    if (item.RequestType === "Call_Out") return "Call out";
     if (item.RequestType === "Shift_Swap") return "Shift swap request";
-    if (item.RequestType === "Leave_Request") return "Leave request";
+    if (item.RequestType === "Equipment_Failure") return "Equipment failure";
     return "Hospital request";
 };
 

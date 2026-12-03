@@ -3,10 +3,19 @@ import type { NurseTask } from "../Data/nurseDashboard.data";
 
 interface NurseTaskListProps {
     tasks: NurseTask[];
-    onToggleTask: (taskId: number) => void;
+    isLoading: boolean;
+    error: string;
+    updatingTaskId: number | null;
+    onToggleTask: (task: NurseTask, completed: boolean) => void;
 }
 
-const NurseTaskList = ({ tasks, onToggleTask }: NurseTaskListProps) => (
+const NurseTaskList = ({
+    tasks,
+    isLoading,
+    error,
+    updatingTaskId,
+    onToggleTask,
+}: NurseTaskListProps) => (
     <section
         className="rounded-2xl border border-[#dce9e6] bg-white p-5 shadow-[0_8px_20px_rgba(15,118,110,0.04)]"
         id="tasks"
@@ -22,55 +31,91 @@ const NurseTaskList = ({ tasks, onToggleTask }: NurseTaskListProps) => (
             </div>
         </div>
 
-        <div className="grid">
-            {tasks.map((task) => (
-                <label
-                    className="flex min-h-[72px] cursor-pointer items-center gap-3 border-t border-[#edf3f1] py-3"
-                    key={task.id}
-                >
-                    <input
-                        checked={task.completed}
-                        onChange={() => onToggleTask(task.id)}
-                        type="checkbox"
-                        className="h-4 w-4 shrink-0 accent-primary-container focus:ring-2 focus:ring-primary/20"
-                        aria-label={`Mark "${task.title}" as ${task.completed ? "incomplete" : "complete"}`}
-                    />
-                    <span className="grid min-w-0 flex-1 gap-1">
-                        <strong
-                            className={`truncate text-sm font-semibold ${
-                                task.completed
-                                    ? "text-[#7b918e] line-through"
-                                    : "text-[#344f4b]"
+        {isLoading ? (
+            <p className="border-t border-[#edf3f1] py-5 text-sm text-[#7b918e]">
+                Loading your assigned tasks...
+            </p>
+        ) : error ? (
+            <p className="border-t border-[#edf3f1] py-5 text-sm text-[#b42318]" role="alert">
+                {error}
+            </p>
+        ) : tasks.length ? (
+            <div className="grid">
+                {tasks.map((task) => (
+                    <div
+                        className="flex min-h-[72px] flex-wrap items-center gap-3 border-t border-[#edf3f1] py-3 sm:flex-nowrap"
+                        key={task.documentId || task.id}
+                    >
+                        <input
+                            type="checkbox"
+                            checked={task.completed}
+                            disabled={updatingTaskId === task.id}
+                            onChange={(event) =>
+                                onToggleTask(task, event.target.checked)
+                            }
+                            aria-label={`Mark ${task.title} as ${task.completed ? "incomplete" : "complete"}`}
+                            className="h-4 w-4 shrink-0 accent-primary-container focus:ring-2 focus:ring-primary/20 disabled:cursor-wait"
+                        />
+                        <span className="grid min-w-0 flex-1 gap-1">
+                            <strong
+                                className={`truncate text-sm font-semibold ${
+                                    task.completed
+                                        ? "text-[#7b918e] line-through"
+                                        : "text-[#344f4b]"
+                                }`}
+                            >
+                                {task.title}
+                            </strong>
+                            <span className="truncate text-xs text-[#7b918e]">
+                                {task.patientName} · Room {task.room}
+                            </span>
+                            {task.description && (
+                                <span className="line-clamp-2 text-xs text-[#7b918e]">
+                                    {task.description}
+                                </span>
+                            )}
+                        </span>
+                        <span
+                            className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                                task.priority === "Critical_Due_Soon"
+                                    ? "bg-[#fff0ed] text-[#b42318]"
+                                    : "bg-[#eaf8ef] text-[#15803d]"
                             }`}
                         >
-                            {task.title}
-                        </strong>
-                        <span className="text-xs text-[#7b918e]">
-                            {task.detail}
+                            {task.priority === "Critical_Due_Soon"
+                                ? "Urgent"
+                                : "Routine"}
                         </span>
-                    </span>
-                    <span
-                        className={`inline-flex shrink-0 items-center gap-1.5 text-xs ${
-                            task.priority === "urgent"
-                                ? "font-semibold text-[#b45309]"
-                                : "text-[#7b918e]"
-                        }`}
-                    >
-                        <MdAccessTime
-                            aria-hidden="true"
-                            className="text-base"
-                        />
-                        {task.time}
-                    </span>
-                </label>
-            ))}
-        </div>
+                        <span className="inline-flex shrink-0 items-center gap-1.5 text-xs text-[#7b918e]">
+                            <MdAccessTime
+                                aria-hidden="true"
+                                className="text-base"
+                            />
+                            {task.time}
+                        </span>
+                        <span
+                            className={`shrink-0 text-[10px] font-semibold ${
+                                task.completed
+                                    ? "text-[#15803d]"
+                                    : "text-[#7b918e]"
+                            }`}
+                        >
+                            {task.completed ? "Done" : "Pending"}
+                        </span>
+                    </div>
+                ))}
+            </div>
+        ) : (
+            <p className="border-t border-[#edf3f1] py-5 text-sm text-[#7b918e]">
+                No tasks have been assigned to you yet.
+            </p>
+        )}
 
         <a
             className="mt-3 flex items-center justify-between border-t border-[#edf3f1] pt-4 text-sm font-bold text-primary-container transition hover:text-[#115e59]"
-            href="#patients"
+            href="#request-admin"
         >
-            View assigned patients <span aria-hidden="true">&rarr;</span>
+            Need help? Send a request <span aria-hidden="true">&rarr;</span>
         </a>
     </section>
 );

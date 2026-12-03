@@ -83,15 +83,27 @@ export const getAnalyticsMetrics = (
 
     const requestTypes = [
         {
-            name: "Leave requests",
+            name: "Code Blue alerts",
             value: requests.filter(
-                (request) => request.RequestType === "Leave_Request",
+                (request) => request.RequestType === "Code_Blue",
+            ).length,
+        },
+        {
+            name: "Call outs",
+            value: requests.filter(
+                (request) => request.RequestType === "Call_Out",
             ).length,
         },
         {
             name: "Shift swaps",
             value: requests.filter(
                 (request) => request.RequestType === "Shift_Swap",
+            ).length,
+        },
+        {
+            name: "Equipment failures",
+            value: requests.filter(
+                (request) => request.RequestType === "Equipment_Failure",
             ).length,
         },
     ];

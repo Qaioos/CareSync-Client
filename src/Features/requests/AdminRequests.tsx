@@ -20,11 +20,11 @@ export const useFetchAlerts = () => {
             if (!token) return;
 
             try {
-                const response = await axiosPrivate.get('/requests', {
-                    signal: controller.signal,
-                });
-                
-                
+                const response = await axiosPrivate.get(
+                    "/requests?populate=Sender",
+                    { signal: controller.signal },
+                );
+
                 if (isMounted) {
                     // response.data.data
                     const cleanData = response?.data?.data || response?.data;

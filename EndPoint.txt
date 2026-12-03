@@ -79,14 +79,20 @@ JSON
   "data": {
     "RequestType": "Shift_Swap",
     "Details": "Night shift coverage needed for family reasons.",
-    "Situation": "Warning"
+    "Situation": "Warning",
+    "Room_Number": 302
   }
 }
 ⚠️ خيارات الحقول الإلزامية (Enums):
 
-RequestType: مسموح فقط بـ (Shift_Swap, Leave_Request).
+RequestType: مسموح فقط بـ (Code_Blue, Call_Out, Shift_Swap, Equipment_Failure).
 
-Situation: مسموح فقط بـ (Critical, Warning).
+Situation: مسموح فقط بـ (Critical, Warning, Routine).
+
+حقول الطلب في Strapi: RequestType, Details, Situation, Sender (many-to-one مع User), Room_Number.
+قيم RequestType وSituation يجب أن تطابق خيارات Enumeration المعرفة في Strapi.
+طلب الواجهة لا يرسل Sender لأن REST endpoint الحالي يرفضه برسالة Invalid key Sender؛
+يجب أن يربط الخادم Sender بالمستخدم المصادق عليه.
 
 4. Shifts (/shifts)
 جدولة وعرض ساعات العمل وتوزيع الممرضات على الأقسام.
@@ -118,7 +124,7 @@ JSON
 📋 Get All Tasks (جلب قائمة المهام)
 Method: GET
 
-URL: {{BASE_URL}}/tasks
+URL: {{BASE_URL}}/tasks?filters[Worker][documentId][$eq]=<user-document-id>&populate=Worker&sort[0]=DueTime:asc
 
 ✏️ Create New Task (إنشاء مهمة جديدة)
 Method: POST
@@ -130,11 +136,34 @@ Request Body (JSON):
 JSON
 {
   "data": {
-    "Task_Title": "Check Vital Signs",
-    "Description": "Check vital signs for patients in rooms 102 and 105",
-    "DueDate": "2026-05-22T10:00:00.000Z"
+    "Title": "Check Vital Signs",
+    "Room": "102",
+    "PatientName": "Patient name",
+    "IsCompleted": false,
+    "Priority": "Normal",
+    "DueTime": "2026-05-22T10:00:00.000Z",
+    "Worker": { "connect": ["user-document-id"] },
+    "Description": "Check vital signs for patients in rooms 102 and 105"
   }
 }
+
+✏️ Update Task Completion (تحديث حالة إنجاز المهمة)
+Method: PUT
+
+URL: {{BASE_URL}}/tasks/:id
+
+Request Body (JSON):
+
+JSON
+{
+  "data": {
+    "IsCompleted": true
+  }
+}
+
+حقول المهمة في Strapi: Title, Room, PatientName, IsCompleted, Priority, DueTime,
+Worker (many-to-one مع User), Description. قيم Priority يجب أن تطابق Enumeration
+المعرفة في Strapi.
 💡 قواعد هيكلية للـ Frontend (React / Axios)
 الوصول للبيانات بـ Strapi v5: الاستجابة الراجعة من عمليات الـ GET تقع مباشرة تحت response.data على شكل مصفوفة نظيفة، دون الحاجة للمرور عبر كائن .attributes القديم.
 
